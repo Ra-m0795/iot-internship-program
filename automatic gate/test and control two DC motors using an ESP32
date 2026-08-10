@@ -1,0 +1,75 @@
+/* ================= MOTOR PINS ================= */
+#define IN1 26
+#define IN2 27
+#define IN3 14
+#define IN4 12
+#define ENA 25
+#define ENB 33
+
+/* ================= PWM SETTINGS ================= */
+const int freq = 20000;
+const int resolution = 8;
+
+void setup() {
+
+  Serial.begin(115200);
+  Serial.println("Motor Test Starting...");
+
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  // ESP32 Core 3.x PWM
+  ledcAttach(ENA, freq, resolution);
+  ledcAttach(ENB, freq, resolution);
+}
+
+void moveForward(int speed) {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+
+  ledcWrite(ENA, speed);
+  ledcWrite(ENB, speed);
+}
+
+void moveBackward(int speed) {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+
+  ledcWrite(ENA, speed);
+  ledcWrite(ENB, speed);
+}
+
+void stopMotor() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+
+  ledcWrite(ENA, 0);
+  ledcWrite(ENB, 0);
+}
+
+void loop() {
+
+  Serial.println("Forward");
+  moveForward(180);   // Speed 0–255
+  delay(3000);
+
+  Serial.println("Stop");
+  stopMotor();
+  delay(2000);
+
+  Serial.println("Backward");
+  moveBackward(180);
+  delay(3000);
+
+  Serial.println("Stop");
+  stopMotor();
+  delay(2000);
+}
