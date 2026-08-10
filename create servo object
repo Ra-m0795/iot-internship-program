@@ -1,0 +1,29 @@
+#include <ESP32Servo.h>
+
+Servo servoDog;  // create servo object
+
+int servoPin = 15;   // signal pin connected to servo
+int angle = 0;       // variable to store servo angle
+bool forward = true; // direction flag
+
+void setup() {
+  servoDog.attach(servoPin);
+  servoDog.write(90);  // start at middle position
+  delay(1000);
+}
+
+void loop() {
+  if (forward) {
+    for (angle = 60; angle <= 120; angle++) {
+      servoDog.write(angle);
+      delay(15);  // adjust speed of movement
+    }
+  } else {
+    for (angle = 120; angle >= 60; angle--) {
+      servoDog.write(angle);
+      delay(15);
+    }
+  }
+  forward = !forward; // reverse direction each cycle
+  delay(300);         // small pause between movements
+}
