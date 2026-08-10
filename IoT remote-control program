@@ -1,0 +1,59 @@
+#include <WiFi.h>
+#include <HTTPClient.h>
+
+#define LED_PIN 2
+
+const char* ssid = "Manini";
+const char* password = "manini123";
+
+String channelID = "3232544";
+String readAPIKey = "IQREA1AIHGEPWINA";
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED_PIN, OUTPUT);
+
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nWiFi Connected");
+}
+
+void loop() {
+  if (WiFi.status() == WL_CONNECTED) {
+    HTTPClient http;
+
+    String url = "https://api.thingspeak.com/channels/" + channelID +
+                 "/fields/1/last.txt?api_key=" + readAPIKey;
+
+    http.begin(url);
+    int code = http.GET();
+
+    Serial.print("HTTP Code: ");
+    Serial.println(code);
+
+    String data = http.getString();
+    Serial.print("ThingSpeak Response: ");
+    Serial.println(data);
+
+    data.trim();
+
+    if (data == "1") {
+      digitalWrite(LED_PIN, HIGH);
+      Serial.println("LED ON");
+    } 
+    else if (data == "0") {
+      digitalWrite(LED_PIN, LOW);
+      Serial.println("LED OFF");
+    } 
+    else {
+      Serial.println("NO VALID DATA YET");
+    }
+
+    http.end();
+  }
+
+  delay(5000);
+}
