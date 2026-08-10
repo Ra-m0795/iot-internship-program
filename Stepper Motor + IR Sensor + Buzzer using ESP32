@@ -1,0 +1,50 @@
+// Stepper Motor + IR Sensor + Buzzer using ESP32
+// Author: Maani & ChatGPT 😊
+// Power: 5V Vin
+// Driver: ULN2003
+// Motor: 28BYJ-48
+
+#include <Stepper.h>
+
+// Define pins
+#define IN1 12
+#define IN2 13
+#define IN3 14
+#define IN4 27
+#define IR_SENSOR 33
+#define BUZZER 23
+
+// Stepper setup
+const int stepsPerRevolution = 2048; // 28BYJ-48 motor
+Stepper myStepper(stepsPerRevolution, IN1, IN3, IN2, IN4);
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(IR_SENSOR, INPUT);
+  pinMode(BUZZER, OUTPUT);
+
+  myStepper.setSpeed(10); // RPM speed for smooth motion
+
+  Serial.println("System Ready: Waiting for Object Detection...");
+}
+
+void loop() {
+  int sensorValue = digitalRead(IR_SENSOR);
+
+  if (sensorValue == HIGH) {
+    // Object detected
+    Serial.println("Object Detected! Rotating Clockwise...");
+    myStepper.step(stepsPerRevolution / 8); // small CW rotation
+    digitalWrite(BUZZER, HIGH); // beep
+    delay(200);
+    digitalWrite(BUZZER, LOW);
+  } 
+  else {
+    // No object
+    Serial.println("No Object. Rotating Anti-Clockwise...");
+    myStepper.step(-stepsPerRevolution / 8); // small CCW rotation
+    digitalWrite(BUZZER, LOW);
+  }
+
+  delay(200); // small pause between actions
+}
