@@ -1,0 +1,84 @@
+#include <Servo.h>
+
+Servo myServo;
+
+#define SERVO_PIN 18
+#define STEP_PIN 25
+#define DIR_PIN 26
+
+float distance = 0;
+float angle = 0;
+
+void setup() {
+
+  Serial.begin(115200);
+
+  myServo.attach(SERVO_PIN);
+
+  pinMode(STEP_PIN, OUTPUT);
+  pinMode(DIR_PIN, OUTPUT);
+
+  Serial.println("System Started");
+}
+
+void loop() {
+
+  // ======================
+  // SIMULATED LIDAR DATA
+  // ======================
+  
+  for(angle = 0; angle <= 180; angle += 5){
+
+    distance = readLidar(angle);  // Replace with real Lidar function
+
+    Serial.print("Angle:");
+    Serial.print(angle);
+    Serial.print(" Distance:");
+    Serial.println(distance);
+
+    if(distance > 0 && distance < 40){
+
+        Serial.println("Object Detected!");
+
+        // Rotate Servo
+        myServo.write(angle);
+
+        delay(500);
+
+        // Move Stepper Forward
+        moveStepperForward(200);  // Steps
+    }
+
+    delay(100);
+  }
+}
+
+
+// ==========================
+// Fake Lidar Function
+// Replace with real Lidar reading
+// ==========================
+
+float readLidar(float ang){
+
+  // Example random distance
+  return random(10,100);
+}
+
+
+// ==========================
+// Stepper Function
+// ==========================
+
+void moveStepperForward(int steps){
+
+  digitalWrite(DIR_PIN, HIGH);
+
+  for(int i=0;i<steps;i++){
+
+    digitalWrite(STEP_PIN, HIGH);
+    delayMicroseconds(500);
+    digitalWrite(STEP_PIN, LOW);
+    delayMicroseconds(500);
+  }
+}
