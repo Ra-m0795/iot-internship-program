@@ -1,0 +1,47 @@
+// ESP32 + MQ135 + LED Smoke Detection
+// MQ135 -> GPIO13 (Analog Input)
+// LED -> GPIO12 (Digital Output)
+
+#define MQ135_PIN 13
+#define LED_PIN 12
+
+int threshold = 2000; // Adjust after calibration
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(MQ135_PIN, INPUT);
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
+
+  Serial.println("Warming up MQ135 sensor...");
+  delay(20000); // 20 seconds warm-up
+  Serial.println("Sensor ready!");
+}
+
+void loop() {
+  // Read average to reduce noise
+  long total = 0;
+  const int samples = 10;
+  for (int i = 0; i < samples; i++) {
+    total += analogRead(MQ135_PIN);
+    delay(50);
+  }
+  int sensorValue = total / samples;
+  float voltage = sensorValue * (3.3 / 4095.0);
+
+  Serial.print("MQ135 Value: ");
+  Serial.print(sensorValue);
+  Serial.print(" | Voltage: ");
+  Serial.println(voltage);
+
+  // Smoke detection logic
+  if (sensorValue > threshold) {
+    digitalWrite(LED_PIN, HIGH); // Turn LED ON
+    Serial.println("⚠️ Smoke Detected! LED ON");
+  } else {
+    digitalWrite(LED_PIN, LOW); // Turn LED OFF
+    Serial.println("✅ Air Clean, LED OFF");
+  }
+
+  delay(1000);
+}
