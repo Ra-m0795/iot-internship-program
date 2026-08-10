@@ -1,0 +1,41 @@
+#include <ESP32Servo.h>
+
+Servo hipServo;
+Servo kneeServo;
+
+int hipPin = 18;
+int kneePin = 19;
+
+void setup() {
+  hipServo.attach(hipPin);
+  kneeServo.attach(kneePin);
+
+  // Start in neutral position
+  hipServo.write(90);
+  kneeServo.write(90);
+  delay(2000);
+}
+
+void loop() {
+
+  // Step 1: Lift leg
+  kneeServo.write(50);   // lift
+  delay(500);
+
+  // Step 2: Move forward
+  hipServo.write(60);    // forward
+  delay(500);
+
+  // Step 3: Put leg down
+  kneeServo.write(110);  // down
+  delay(500);
+
+  // Step 4: Push backward
+  hipServo.write(120);   // backward push
+  delay(500);
+
+  // Return to neutral
+  hipServo.write(90);
+  kneeServo.write(90);
+  delay(1000);
+}
