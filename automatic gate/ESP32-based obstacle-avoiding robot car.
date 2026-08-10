@@ -1,0 +1,100 @@
+#define ENA 25
+#define IN1 26
+#define IN2 27
+#define IN3 14
+#define IN4 12
+#define ENB 33
+
+#define TRIG 4
+#define ECHO 2
+
+int speedValue = 230;   // Speed: 0–255
+
+// ---------------- DISTANCE ----------------
+long getDistance() {
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+
+  long duration = pulseIn(ECHO, HIGH, 30000);
+  if (duration == 0) return 999;
+  return duration * 0.034 / 2;
+}
+
+// ---------------- MOTORS ----------------
+void moveForward() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+
+  ledcWrite(ENA, speedValue);
+  ledcWrite(ENB, speedValue);
+}
+
+void moveBackward() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+
+  ledcWrite(ENA, speedValue);
+  ledcWrite(ENB, speedValue);
+}
+
+void turnRight() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+
+  ledcWrite(ENA, speedValue);
+  ledcWrite(ENB, speedValue);
+}
+
+void stopMotors() {
+  ledcWrite(ENA, 0);
+  ledcWrite(ENB, 0);
+}
+
+// ---------------- SETUP ----------------
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+
+  // NEW ESP32 PWM SYSTEM
+  ledcAttach(ENA, 1000, 8);  // pin, freq, resolution
+  ledcAttach(ENB, 1000, 8);
+}
+
+// ---------------- LOOP ----------------
+void loop() {
+  long distance = getDistance();
+
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  if (distance < 20) {
+    stopMotors();
+    delay(100);
+
+    moveBackward();
+    delay(500);
+
+    turnRight();
+    delay(400);
+  } 
+  else {
+    moveForward();
+  }
+}
