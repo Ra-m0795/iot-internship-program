@@ -1,0 +1,128 @@
+If object is in front → move forward
+
+If object is too close → stop or move back
+
+If no object → stop or rotate slowly to search
+
+This is called a simple distance-based following robot.
+
+// ================= MOTOR PINS =================
+#define ENA 25
+#define IN1 26
+#define IN2 27
+
+#define IN3 14
+#define IN4 12
+#define ENB 33
+
+// ================= ULTRASONIC PINS =================
+#define TRIG 4
+#define ECHO 2
+
+// ================= VARIABLES =================
+long duration;
+int distance;
+int SPEED = 140;   // Safe speed (0–255)
+
+// ================= SETUP =================
+void setup() {
+  // Motor direction pins
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  // Ultrasonic pins
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+
+  // ESP32 Core 3.x PWM (NEW API)
+  ledcAttach(ENA, 1000, 8);   // pin, frequency, resolution
+  ledcAttach(ENB, 1000, 8);
+}
+
+// ================= ULTRASONIC FUNCTION =================
+int getDistance() {
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+
+  duration = pulseIn(ECHO, HIGH, 30000); // 30ms timeout
+
+  if (duration == 0) return -1;  // No echo detected
+
+  return duration * 0.034 / 2;
+}
+
+// ================= MOTOR FUNCTIONS =================
+void stopRobot() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+
+  ledcWrite(ENA, 0);
+  ledcWrite(ENB, 0);
+}
+
+void forward() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+
+  ledcWrite(ENA, SPEED);
+  ledcWrite(ENB, SPEED);
+}
+
+void backward() {
+  stopRobot();
+  delay(80);   // Motor dead-time (VERY IMPORTANT)
+
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+
+  ledcWrite(ENA, SPEED);
+  ledcWrite(ENB, SPEED);
+}
+
+void search() {
+  stopRobot();
+  delay(50);
+
+  // Rotate in place
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+
+  ledcWrite(ENA, 120);
+  ledcWrite(ENB, 120);
+}
+
+// ================= MAIN LOOP =================
+void loop() {
+  distance = getDistance();
+
+  if (distance == -1) {
+    stopRobot();            // No object detected
+  }
+  else if (distance < 10) {
+    backward();             // Very close
+  }
+  else if (distance <= 30) {
+    stopRobot();            // Safe stop zone
+  }
+  else if (distance < 80) {
+    forward();              // Object ahead
+  }
+  else {
+    search();               // Rotate to find object
+  }
+
+  delay(100);
+}
