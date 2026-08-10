@@ -1,0 +1,80 @@
+#include <WiFi.h>
+#include <WebServer.h>
+#include "DHT.h"
+
+#define DHTPIN 4
+#define DHTTYPE DHT11
+
+const char* ssid = "Manini";
+const char* password = "manini123";
+
+DHT dht(DHTPIN, DHTTYPE);
+WebServer server(80);
+
+float temperature, humidity;
+String rainStatus = "LOW";
+String icon = "☀️";
+
+void updatePrediction() {
+  humidity = dht.readHumidity();
+  temperature = dht.readTemperature();
+
+  if (humidity > 80) {
+    rainStatus = "HIGH";
+    icon = "🌧️";
+  }
+  else if (humidity > 60) {
+    rainStatus = "MEDIUM";
+    icon = "☁️";
+  }
+  else {
+    rainStatus = "LOW";
+    icon = "☀️";
+  }
+}
+
+void handleRoot() {
+  updatePrediction();
+
+  String page = "<!DOCTYPE html><html>";
+  page += "<head><title>ESP32 Rain Predictor</title>";
+  page += "<style>";
+  page += "body{background:#e6f2ff;font-family:Arial;text-align:center;}";
+  page += ".box{background:white;width:320px;margin:auto;padding:20px;border-radius:20px;}";
+  page += ".icon{font-size:70px;color:blue;}";
+  page += "</style></head>";
+
+  page += "<body><div class='box'>";
+  page += "<h1>ESP32 Rain Predictor</h1>";
+  page += "<div class='icon'>" + icon + "</div>";
+  page += "<p><b>Temperature:</b> " + String(temperature) + " °C</p>";
+  page += "<p><b>Humidity:</b> " + String(humidity) + " %</p>";
+  page += "<h2 style='color:blue;'>Rain Chance: " + rainStatus + "</h2>";
+  page += "</div></body></html>";
+
+  server.send(200, "text/html", page);
+}
+
+void setup() {
+  Serial.begin(115200);
+  dht.begin();
+
+  WiFi.begin(ssid, password);
+  Serial.print("Connecting");
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("\nConnected!");
+  Serial.print("IP Address: ");
+  Serial.println(WiFi.localIP());
+
+  server.on("/", handleRoot);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+}
