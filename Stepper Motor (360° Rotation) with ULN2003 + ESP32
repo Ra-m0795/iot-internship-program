@@ -1,0 +1,71 @@
+// 28BYJ-48 Stepper Motor (360° Rotation) with ULN2003 + ESP32
+// Pin mapping:
+// D12 -> IN1
+// D13 -> IN2
+// D14 -> IN3
+// D27 -> IN4
+
+#define IN1 12
+#define IN2 13
+#define IN3 14
+#define IN4 27
+
+int delayTime = 3;  // smaller = faster rotation
+int stepsPerRevolution = 4096;  // 360° rotation (one full revolution)
+
+// Step sequence for 4-phase unipolar stepper
+void stepMotor(int step) {
+  switch (step) {
+    case 0:
+      digitalWrite(IN1, HIGH);
+      digitalWrite(IN2, LOW);
+      digitalWrite(IN3, LOW);
+      digitalWrite(IN4, LOW);
+      break;
+    case 1:
+      digitalWrite(IN1, LOW);
+      digitalWrite(IN2, HIGH);
+      digitalWrite(IN3, LOW);
+      digitalWrite(IN4, LOW);
+      break;
+    case 2:
+      digitalWrite(IN1, LOW);
+      digitalWrite(IN2, LOW);
+      digitalWrite(IN3, HIGH);
+      digitalWrite(IN4, LOW);
+      break;
+    case 3:
+      digitalWrite(IN1, LOW);
+      digitalWrite(IN2, LOW);
+      digitalWrite(IN3, LOW);
+      digitalWrite(IN4, HIGH);
+      break;
+  }
+}
+
+void setup() {
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  Serial.begin(115200);
+  Serial.println("Stepper Motor 360° Rotation Start");
+}
+
+void loop() {
+  Serial.println("Rotating Clockwise 360°...");
+  for (int i = 0; i < stepsPerRevolution; i++) {
+    stepMotor(i % 4); // pattern repeats every 4 steps
+    delay(delayTime);
+  }
+
+  delay(1000); // pause for 1 second
+
+  Serial.println("Rotating Anti-clockwise 360°...");
+  for (int i = 0; i < stepsPerRevolution; i++) {
+    stepMotor(3 - (i % 4)); // reverse pattern
+    delay(delayTime);
+  }
+
+  delay(2000); // pause before repeating
+}
