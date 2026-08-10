@@ -1,0 +1,87 @@
+#define ENA 25
+#define IN1 26
+#define IN2 27
+#define IN3 14
+#define IN4 12
+#define ENB 33
+
+#define TRIG 4
+#define ECHO 2
+
+long duration;
+int distance;
+
+void setup() {
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+
+  ledcAttachPin(ENA, 0);
+  ledcAttachPin(ENB, 1);
+  ledcSetup(0, 1000, 8);
+  ledcSetup(1, 1000, 8);
+}
+
+int getDistance() {
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+
+  duration = pulseIn(ECHO, HIGH, 30000);
+  return duration * 0.034 / 2;
+}
+
+void forward() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+  ledcWrite(0, 180);
+  ledcWrite(1, 180);
+}
+
+void backward() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+void stopRobot() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
+
+void search() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+void loop() {
+  distance = getDistance();
+
+  if (distance < 10) {
+    backward();
+  }
+  else if (distance >= 10 && distance <= 30) {
+    stopRobot();
+  }
+  else if (distance > 30 && distance < 80) {
+    forward();
+  }
+  else {
+    search();  // rotate to find object
+  }
+
+  delay(100);
+}
